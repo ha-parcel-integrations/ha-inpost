@@ -46,6 +46,13 @@ from tests.payloads import (
         ("out_for_delivery", ParcelStatus.OUT_FOR_DELIVERY),
         ("ready_to_pickup", ParcelStatus.AT_PICKUP_POINT),
         ("stack_in_box_machine", ParcelStatus.AT_PICKUP_POINT),
+        ("offers_prepared", ParcelStatus.REGISTERED),
+        ("offer_selected", ParcelStatus.REGISTERED),
+        ("canceled_redirect_to_box", ParcelStatus.IN_TRANSIT),
+        ("unstack_from_box_machine", ParcelStatus.IN_TRANSIT),
+        ("unstack_from_customer_service_point", ParcelStatus.IN_TRANSIT),
+        ("courier_avizo_in_customer_service_point", ParcelStatus.AT_PICKUP_POINT),
+        ("taken_by_courier_from_customer_service_point", ParcelStatus.RETURNING),
         # Live-confirmed 2026-09-09: fires right after the sender dispatches,
         # well before the parcel reaches the recipient — not delivered.
         ("taken_by_courier", ParcelStatus.IN_TRANSIT),

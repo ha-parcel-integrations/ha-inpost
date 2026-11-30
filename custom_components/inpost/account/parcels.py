@@ -116,6 +116,8 @@ STATUS_MAP: dict[str, ParcelStatus] = {
     "confirmed": ParcelStatus.REGISTERED,
     "dispatched_by_sender": ParcelStatus.REGISTERED,
     "dispatched_by_sender_to_pok": ParcelStatus.REGISTERED,
+    "offers_prepared": ParcelStatus.REGISTERED,
+    "offer_selected": ParcelStatus.REGISTERED,
     # Moving through the network. Live-confirmed 2026-09-09 (real account,
     # multi-parcel event logs): ``taken_by_courier`` fires right after
     # ``confirmed``/``dispatched_by_sender`` and well before
@@ -137,6 +139,11 @@ STATUS_MAP: dict[str, ParcelStatus] = {
     "permanently_redirected_to_box_machine": ParcelStatus.IN_TRANSIT,
     "permanently_redirected_to_customer_service_point": ParcelStatus.IN_TRANSIT,
     "readdressed": ParcelStatus.IN_TRANSIT,
+    # The redirect to a locker failed, so the parcel goes to the address.
+    "canceled_redirect_to_box": ParcelStatus.IN_TRANSIT,
+    # On the way from a temporary storage place to the chosen locker.
+    "unstack_from_box_machine": ParcelStatus.IN_TRANSIT,
+    "unstack_from_customer_service_point": ParcelStatus.IN_TRANSIT,
     # Final leg to the door or the locker.
     "out_for_delivery": ParcelStatus.OUT_FOR_DELIVERY,
     "out_for_delivery_to_address": ParcelStatus.OUT_FOR_DELIVERY,
@@ -149,6 +156,7 @@ STATUS_MAP: dict[str, ParcelStatus] = {
     "stack_in_box_machine": ParcelStatus.AT_PICKUP_POINT,
     "stack_in_customer_service_point": ParcelStatus.AT_PICKUP_POINT,
     "pickup_reminder_sent": ParcelStatus.AT_PICKUP_POINT,
+    "courier_avizo_in_customer_service_point": ParcelStatus.AT_PICKUP_POINT,
     # Despite the name, still collectible: a parcel left in a temporary locker
     # after its storage window keeps statusGroup TO_PICKUP, a valid openCode
     # and operations.collect, and the app offers it for pickup (seen live).
@@ -163,6 +171,8 @@ STATUS_MAP: dict[str, ParcelStatus] = {
     "returned_to_sender": ParcelStatus.RETURNING,
     "returned_to_source_branch": ParcelStatus.RETURNING,
     "return_pickup_confirmation_to_sender": ParcelStatus.RETURNING,
+    # Pickup time passed and the courier has collected it from the point.
+    "taken_by_courier_from_customer_service_point": ParcelStatus.RETURNING,
     # Something went wrong.
     "delay_in_delivery": ParcelStatus.PROBLEM,
     "delivery_attempt_failed": ParcelStatus.PROBLEM,
