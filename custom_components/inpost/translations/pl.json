@@ -89,6 +89,17 @@
             "data_description": {
               "include_history": "Dodaje do każdej paczki atrybut z historią statusów (czas, status, oryginalny tekst). Domyślnie wyłączone."
             }
+          },
+          "entities": {
+            "name": "Encje",
+            "data": {
+              "show_parcel_entities": "Pokazuj paczki jako encje",
+              "show_pickup_point_entities": "Pokazuj punkty odbioru jako encje"
+            },
+            "data_description": {
+              "show_parcel_entities": "Twórz czujnik dla każdej paczki z listy. Wyłącz, aby zostawić tylko sensory zbiorcze (nadchodzące, oczekujące na odbiór, w drodze do paczkomatu).",
+              "show_pickup_point_entities": "Twórz czujnik binarny dla każdego paczkomatu, nazwany jego kodem. Jest załączony, gdy przesyłka czeka w środku, i wyłącza się po jej wyjęciu. Nowe paczkomaty pojawiają się automatycznie; usuwanie i wyłączanie jest ręczne."
+            }
           }
         }
       }
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Przesyłka {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Przesyłka w {pickup_point}"
       }
     }
   },

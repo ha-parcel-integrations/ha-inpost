@@ -23,6 +23,8 @@ from custom_components.inpost.const import (
     CONF_MARKET,
     CONF_PHONE,
     CONF_REFRESH_TOKEN,
+    CONF_SHOW_PARCEL_ENTITIES,
+    CONF_SHOW_PICKUP_POINT_ENTITIES,
     DOMAIN,
     TRACKING_COUNTRIES,
 )
@@ -336,6 +338,10 @@ async def test_options_flow_saves_and_reloads(hass):
                     CONF_DELIVERED_FILTER_AMOUNT: 5,
                 },
                 "history": {CONF_INCLUDE_HISTORY: True},
+                "entities": {
+                    CONF_SHOW_PARCEL_ENTITIES: True,
+                    CONF_SHOW_PICKUP_POINT_ENTITIES: True,
+                },
             },
         )
 

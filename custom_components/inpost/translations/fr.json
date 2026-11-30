@@ -70,6 +70,17 @@
       "settings": {
         "title": "Options InPost",
         "sections": {
+          "entities": {
+            "name": "Entités",
+            "data": {
+              "show_parcel_entities": "Afficher les colis comme entités",
+              "show_pickup_point_entities": "Afficher les points de retrait comme entités"
+            },
+            "data_description": {
+              "show_parcel_entities": "Crée un capteur pour chaque colis de la liste. Désactivez pour ne garder que les capteurs de synthèse (entrants, en attente de retrait, en route vers le point de retrait).",
+              "show_pickup_point_entities": "Crée un capteur binaire par point de retrait, nommé d'après son code. Il est actif tant qu'un colis attend à l'intérieur et s'éteint une fois le colis retiré. Les nouveaux points apparaissent automatiquement ; la suppression ou la désactivation d'un capteur est manuelle."
+            }
+          },
           "delivered": {
             "name": "Colis livrés",
             "data": {
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Colis {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Colis au {pickup_point}"
       }
     }
   },

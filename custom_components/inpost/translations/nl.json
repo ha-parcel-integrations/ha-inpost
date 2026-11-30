@@ -70,6 +70,17 @@
       "settings": {
         "title": "Instellingen",
         "sections": {
+          "entities": {
+            "name": "Entiteiten",
+            "data": {
+              "show_parcel_entities": "Pakketten als entiteiten tonen",
+              "show_pickup_point_entities": "Afhaalpunten als entiteiten tonen"
+            },
+            "data_description": {
+              "show_parcel_entities": "Maakt een sensor voor elk pakket in de lijst. Zet uit om alleen de samenvattingssensoren te houden (onderweg, wacht op afhaling, onderweg naar afhaalpunt).",
+              "show_pickup_point_entities": "Maakt een binaire sensor per afhaalpunt, genoemd naar de code. Hij staat aan zolang er een pakket binnen wacht en gaat uit zodra je het ophaalt. Nieuwe afhaalpunten verschijnen automatisch; verwijderen of uitschakelen is handmatig."
+            }
+          },
           "delivered": {
             "name": "Bezorgde pakketten",
             "data": {
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Pakket {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Pakket in {pickup_point}"
       }
     }
   },

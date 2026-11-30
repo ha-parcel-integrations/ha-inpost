@@ -32,6 +32,14 @@
       "parcel": {
         "default": "mdi:package-variant-closed"
       }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "default": "mdi:package-variant-closed-check",
+        "state": {
+          "off": "mdi:package-variant"
+        }
+      }
     }
   }
 }

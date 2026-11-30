@@ -22,7 +22,12 @@ from homeassistant.util import dt as dt_util
 from . import InPostConfigEntry
 from .account.coordinator import InPostCoordinator
 from .account.parcels import parse_iso
-from .const import DOMAIN, ParcelStatus
+from .const import (
+    CONF_SHOW_PARCEL_ENTITIES,
+    DEFAULT_SHOW_PARCEL_ENTITIES,
+    DOMAIN,
+    ParcelStatus,
+)
 from .device import ATTRIBUTION, build_device_info
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,9 +53,13 @@ async def async_setup_entry(
 
     # Remove per-parcel sensors from the registry whose barcode is no longer
     # active (e.g. the code was removed, or the parcel was delivered between
-    # restarts). Scoped to the sensor domain so it never touches the refresh
-    # button or the diagnostic last-update sensor.
+    # restarts), and all of them when the user has switched per-parcel entities
+    # off. Scoped to the sensor domain so it never touches the refresh button or
+    # the diagnostic last-update sensor.
     registry = er.async_get(hass)
+    show_parcels: bool = entry.options.get(
+        CONF_SHOW_PARCEL_ENTITIES, DEFAULT_SHOW_PARCEL_ENTITIES
+    )
     non_parcel_unique_ids = {
         f"{entry_id}_incoming_parcels",
         f"{entry_id}_next_delivery",
@@ -66,7 +75,7 @@ async def async_setup_entry(
             and entity_entry.unique_id not in non_parcel_unique_ids
         ):
             barcode = entity_entry.unique_id[len(f"{entry_id}_") :]
-            if barcode not in current_barcodes:
+            if not show_parcels or barcode not in current_barcodes:
                 registry.async_remove(entity_entry.entity_id)
 
     entities: list[SensorEntity] = [
@@ -74,10 +83,11 @@ async def async_setup_entry(
             coordinator, entry, async_add_entities, current_barcodes
         ),
     ]
-    entities.extend(
-        InPostParcelSensor(coordinator, entry, parcel.get("barcode", ""))
-        for parcel in coordinator.data or []
-    )
+    if show_parcels:
+        entities.extend(
+            InPostParcelSensor(coordinator, entry, parcel.get("barcode", ""))
+            for parcel in coordinator.data or []
+        )
     entities.append(InPostNextDeliverySensor(coordinator, entry))
     entities.append(InPostEnRouteToPickupPointSensor(coordinator, entry))
     entities.append(InPostAwaitingPickupSensor(coordinator, entry))
@@ -131,8 +141,13 @@ class InPostIncomingParcelsSensor(CoordinatorEntity[InPostCoordinator], SensorEn
             p.get("barcode", "") for p in (self.coordinator.data or [])
         }
 
+        # With per-parcel entities switched off there is nothing to add, but the
+        # stale-entry cleanup below still runs so an entity created before the
+        # option was turned off disappears instead of lingering as unavailable.
         new_barcodes = current_barcodes - self._known_barcodes
-        if new_barcodes:
+        if new_barcodes and self._entry.options.get(
+            CONF_SHOW_PARCEL_ENTITIES, DEFAULT_SHOW_PARCEL_ENTITIES
+        ):
             self._async_add_entities(
                 InPostParcelSensor(self.coordinator, self._entry, barcode)
                 for barcode in new_barcodes

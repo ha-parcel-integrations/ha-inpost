@@ -89,6 +89,17 @@
             "data_description": {
               "include_history": "Add a per-parcel history attribute listing each status update (timestamp, status, original text). Off by default."
             }
+          },
+          "entities": {
+            "name": "Entities",
+            "data": {
+              "show_parcel_entities": "Show parcels as entities",
+              "show_pickup_point_entities": "Show pickup points as entities"
+            },
+            "data_description": {
+              "show_parcel_entities": "Create a sensor for every parcel in the list. Turn off to keep only the summary sensors (incoming, awaiting pickup, en route to pickup point).",
+              "show_pickup_point_entities": "Create a binary sensor per pickup point, named after its code. It is on while a parcel waits inside and turns off once you collect it. New pickup points appear automatically; removing or disabling a sensor is manual."
+            }
           }
         }
       }
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Parcel {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Parcel in {pickup_point}"
       }
     }
   },

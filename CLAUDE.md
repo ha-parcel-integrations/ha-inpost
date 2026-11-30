@@ -55,6 +55,8 @@ Where this repo diverges from it, that is recorded below under
 - **Setup stale-entity sweep is scoped to `domain == "sensor"` and skips
   `non_parcel_unique_ids`** — else it deletes the refresh button / the
   summary+diagnostic sensors. Add a new non-parcel sensor's unique_id to the set.
+  Pickup-point sensors are outside that sweep on purpose: they are pruned by
+  `binary_sensor.async_setup_entry`, only when the option that created them goes off.
 - **Per-parcel sensors are removed by the summary sensor** via
   `entity_registry.async_remove` (self-removal races and leaves ghosts).
 
@@ -195,6 +197,22 @@ pre-split import paths. Nothing in the repo imports through them;
 
 `__init__.py` branches once, on `CONF_COUNTRY in entry.data`, to pick the
 account vs tracking wiring.
+
+*Pickup-point sensors are a state mirror, not a control.* `binary_sensor.py` is
+the one platform that is not per-parcel: one entity per pickup-point code,
+seeded from the coordinator's parcels and carrying `PICKUP_POINT_UNIQUE_ID` in
+its unique_id so the suffix identifies the platform rather than a parcel.
+`awaiting_by_pickup_point` groups parcels by the status alone, `at_pickup_point`,
+the same rule the `awaiting_pickup` sensor follows — a home delivery rerouted to
+a point counts too. A parcel being *sent* never reaches that status, so its
+recipient's locker never shows up in our entities. A sensor is
+created on demand (a point that never held one of our parcels has no entity),
+keeps existing once its parcel is collected, and is removed only when
+`show_pickup_point_entities` is turned off. Removal and disabling stay manual by
+design, so an automation can rely on a point's entity existing once it has been
+seen. The device class is `occupancy`: on while something of the user's waits
+there. The option defaults to off because one entity per pickup point grows the
+device quickly.
 
 ## Running tests
 
