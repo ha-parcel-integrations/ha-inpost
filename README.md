@@ -57,6 +57,7 @@ What makes InPost worth its own integration is the **locker**: a parcel waiting 
 - An **InPost account in Poland or Italy** (the InPost Mobile app), reachable by SMS on its phone number — for the account path only
 - A browser to sign in with once; it does not have to run on the Home Assistant machine
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -71,6 +72,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/inpost` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
