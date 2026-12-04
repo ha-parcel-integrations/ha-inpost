@@ -70,6 +70,17 @@
       "settings": {
         "title": "Opciones de InPost",
         "sections": {
+          "entities": {
+            "name": "Entidades",
+            "data": {
+              "show_parcel_entities": "Mostrar paquetes como entidades",
+              "show_pickup_point_entities": "Mostrar puntos de recogida como entidades"
+            },
+            "data_description": {
+              "show_parcel_entities": "Crea un sensor para cada paquete de la lista. Desactívalo para conservar solo los sensores de resumen (entrantes, pendientes de recogida, en camino al punto de recogida).",
+              "show_pickup_point_entities": "Crea un sensor binario por punto de recogida, con el nombre de su código. Está activado mientras un paquete espera dentro y se desactiva al recogerlo. Los puntos nuevos aparecen automáticamente; quitar o desactivar un sensor es manual."
+            }
+          },
           "delivered": {
             "name": "Paquetes entregados",
             "data": {
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Paquete {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Paquete en {pickup_point}"
       }
     }
   },

@@ -33,6 +33,7 @@ What makes InPost worth its own integration is the **locker**: a parcel waiting 
 - [Options](#options)
 - [Removal](#removal)
 - [Sensors](#sensors)
+- [Pickup points](#pickup-points)
 - [Parcel status reference](#parcel-status-reference)
 - [Events](#events)
 - [Examples](#examples)
@@ -50,6 +51,7 @@ What makes InPost worth its own integration is the **locker**: a parcel waiting 
 - Public tracking-number hubs for PL, IT, PT, GB and ES; add codes through **Configure** or `inpost.track_parcel`.
 - Per-parcel sensor with the canonical status (`in_transit` / `out_for_delivery` / `at_pickup_point` / `delivered` / …), InPost's own status text, and — for a parcel waiting in a locker — the Paczkomat name.
 - Summary sensors: incoming parcels, parcels on their way to a pickup point, parcels awaiting pickup and recently delivered parcels.
+- Optional pickup-point sensors: one `binary_sensor` per pickup point, on while a parcel waits inside and off once you collect it — so an automation can trigger on "the parcel is finally in the locker".
 - Events + device triggers for no-code automations (parcel registered, status changed, delivered).
 - Opt-in per-parcel status history.
 - Manual refresh button and a diagnostic last-update sensor.
@@ -118,6 +120,8 @@ Open **Configure** on the integration entry:
 
 | Section | Option | Default | Description |
 |---|---|---|---|
+| Entities | Show parcels as entities | on | One sensor per parcel on the list. Turn it off to keep only the summary sensors (incoming, awaiting pickup, en route to a pickup point). |
+| Entities | Show pickup points as entities | off | One binary sensor per pickup point, named after its code. It is on while a parcel waits inside and turns off when you collect it. New pickup points appear on their own; removing or disabling a sensor is manual. |
 | Delivered parcels | Filter by / amount | last 7 days | How long delivered parcels stay visible on the delivered sensor. |
 | Parcel history | Include status history | off | Adds a `history` attribute per parcel with each status update. |
 
@@ -155,6 +159,23 @@ the next scheduled interval.
 > not publish a delivery time window, so these stay empty. They are kept for
 > consistency with the other integrations and will light up if InPost ever
 > exposes an ETA.
+
+## Pickup points
+
+Off by default — turn on **Show pickup points as entities** in the options.
+
+| Entity | Description |
+|---|---|
+| `binary_sensor.inpost_<phone>_parcel_in_<code>` | One per pickup point, named after the point's code. `on` while at least one parcel of yours waits inside, `off` once you collect it. Attributes: `pickup_point`, `count`, `parcels` (barcodes), `address`, `location_description`. |
+
+The sensor only reports InPost's own data, so there is nothing to press: an
+automation triggers on it going `on`, and the state clears itself when you
+collect the parcel. A pickup point gets its sensor the first time a parcel of
+yours waits there and keeps it afterwards (state `off`), so a "my parcel is
+finally in the locker" automation can be written once and never touched again;
+disable or delete the entity in the registry if you no longer want that point.
+Only parcels you are **receiving** count — a parcel you send never turns a
+sensor on.
 
 ## Parcel status reference
 

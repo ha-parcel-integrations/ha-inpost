@@ -70,6 +70,17 @@
       "settings": {
         "title": "Opções do InPost",
         "sections": {
+          "entities": {
+            "name": "Entidades",
+            "data": {
+              "show_parcel_entities": "Mostrar encomendas como entidades",
+              "show_pickup_point_entities": "Mostrar pontos de recolha como entidades"
+            },
+            "data_description": {
+              "show_parcel_entities": "Cria um sensor para cada encomenda da lista. Desative para manter apenas os sensores de resumo (a caminho, a aguardar recolha, a caminho do ponto de recolha).",
+              "show_pickup_point_entities": "Cria um sensor binário por ponto de recolha, com o nome do respetivo código. Está ligado enquanto uma encomenda espera lá dentro e desliga-se quando a recolhe. Os novos pontos aparecem automaticamente; remover ou desativar um sensor é manual."
+            }
+          },
           "delivered": {
             "name": "Encomendas entregues",
             "data": {
@@ -207,6 +218,11 @@
       },
       "parcel": {
         "name": "Encomenda {barcode}"
+      }
+    },
+    "binary_sensor": {
+      "parcel_at_pickup_point": {
+        "name": "Encomenda em {pickup_point}"
       }
     }
   },

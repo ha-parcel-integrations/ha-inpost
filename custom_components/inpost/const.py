@@ -27,7 +27,12 @@ class ParcelStatus(StrEnum):
     UNKNOWN = "unknown"  # Raw status we have not mapped yet
 
 
-PLATFORMS = [Platform.BUTTON, Platform.CALENDAR, Platform.SENSOR]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.CALENDAR,
+    Platform.SENSOR,
+]
 
 # Every optional key the parcel contract defines. CAPABILITIES below must be a
 # subset of this — it exists so a typo in CAPABILITIES fails a test instead of
@@ -132,3 +137,21 @@ DEFAULT_INCLUDE_HISTORY = False
 # Cap each parcel's history to the most recent N events so the attribute stays
 # well under HA's ~16 KB state-attribute limit.
 HISTORY_MAX_EVENTS = 20
+
+# Entity visibility. A long-lived account accumulates one sensor per tracked
+# parcel and one pickup-point entity per locker it has ever delivered to, which floods the
+# entity list on accounts that import parcels automatically. Both toggles are
+# options, so a user can keep the summary sensors only.
+#
+# Parcel sensors keep the upstream behaviour (on): they are the per-parcel
+# detail many automations use. Pickup-point sensors are opt-in (off): they add
+# one entity per pickup point and only make sense once asked for.
+CONF_SHOW_PARCEL_ENTITIES = "show_parcel_entities"
+DEFAULT_SHOW_PARCEL_ENTITIES = True
+CONF_SHOW_PICKUP_POINT_ENTITIES = "show_pickup_point_entities"
+DEFAULT_SHOW_PICKUP_POINT_ENTITIES = False
+
+# Unique-id suffix that marks a pickup-point sensor as ours (one per code), so
+# pruning never touches an entity of another platform. It carries the entity's
+# translation key, as the suite's list sensors do, plus the point's code.
+PICKUP_POINT_UNIQUE_ID = "parcel_at_pickup_point"

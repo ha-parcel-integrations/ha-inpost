@@ -53,11 +53,15 @@ from .const import (
     CONF_PARCELS,
     CONF_PHONE,
     CONF_REFRESH_TOKEN,
+    CONF_SHOW_PARCEL_ENTITIES,
+    CONF_SHOW_PICKUP_POINT_ENTITIES,
     CONF_TRACKING_CODE,
     DEFAULT_ACCOUNT_MARKET,
     DEFAULT_DELIVERED_FILTER_AMOUNT,
     DEFAULT_DELIVERED_FILTER_TYPE,
     DEFAULT_INCLUDE_HISTORY,
+    DEFAULT_SHOW_PARCEL_ENTITIES,
+    DEFAULT_SHOW_PICKUP_POINT_ENTITIES,
     DOMAIN,
     TRACKING_COUNTRIES,
 )
@@ -359,20 +363,52 @@ class InPostOptionsFlowHandler(OptionsFlow):
         if user_input is not None:
             delivered = user_input["delivered"]
             history = user_input["history"]
+            entities = user_input["entities"]
             return self.async_create_entry(
                 title="",
                 data={
+                    # Keep options this form does not render (tracking codes on
+                    # a tracking hub, for instance) instead of dropping them on
+                    # every save.
+                    **self.config_entry.options,
                     CONF_DELIVERED_FILTER_TYPE: delivered[CONF_DELIVERED_FILTER_TYPE],
                     CONF_DELIVERED_FILTER_AMOUNT: int(
                         delivered[CONF_DELIVERED_FILTER_AMOUNT]
                     ),
                     CONF_INCLUDE_HISTORY: bool(history[CONF_INCLUDE_HISTORY]),
+                    CONF_SHOW_PARCEL_ENTITIES: bool(
+                        entities[CONF_SHOW_PARCEL_ENTITIES]
+                    ),
+                    CONF_SHOW_PICKUP_POINT_ENTITIES: bool(
+                        entities[CONF_SHOW_PICKUP_POINT_ENTITIES]
+                    ),
                 },
             )
 
         current = self.config_entry.options
         schema = vol.Schema(
             {
+                vol.Required("entities"): section(
+                    vol.Schema(
+                        {
+                            vol.Required(
+                                CONF_SHOW_PARCEL_ENTITIES,
+                                default=current.get(
+                                    CONF_SHOW_PARCEL_ENTITIES,
+                                    DEFAULT_SHOW_PARCEL_ENTITIES,
+                                ),
+                            ): selector.BooleanSelector(),
+                            vol.Required(
+                                CONF_SHOW_PICKUP_POINT_ENTITIES,
+                                default=current.get(
+                                    CONF_SHOW_PICKUP_POINT_ENTITIES,
+                                    DEFAULT_SHOW_PICKUP_POINT_ENTITIES,
+                                ),
+                            ): selector.BooleanSelector(),
+                        }
+                    ),
+                    {"collapsed": False},
+                ),
                 vol.Required("delivered"): section(
                     vol.Schema(
                         {
