@@ -102,17 +102,25 @@ async def async_setup_entry(
     coordinator = entry.runtime_data.coordinator
 
     # Codes that already have a sensor. Seeded from the registry (not from the
-    # current data) so a reload never re-adds an entity the user has disabled —
-    # the disabled entry is still in the registry, and HA would otherwise log a
-    # duplicate-unique-id error for it.
+    # current data) because a registry entry outlives the process: a point that
+    # emptied while Home Assistant was off comes back as an unavailable
+    # placeholder, so the platform has to re-add its sensor and let it report
+    # ``off`` again. An entry the user disabled is left out of ``known`` — it is
+    # still in the registry, and re-adding it would collide with its own
+    # unique_id.
     pickup_point_prefix = f"{entry.entry_id}_{PICKUP_POINT_UNIQUE_ID}_"
-    known: set[str] = {
-        entity_entry.unique_id[len(pickup_point_prefix) :].upper()
+    registry_entries = [
+        entity_entry
         for entity_entry in er.async_entries_for_config_entry(
             er.async_get(hass), entry.entry_id
         )
         if entity_entry.domain == "binary_sensor"
         and entity_entry.unique_id.startswith(pickup_point_prefix)
+    ]
+    known: set[str] = {
+        entity_entry.unique_id[len(pickup_point_prefix) :].upper()
+        for entity_entry in registry_entries
+        if not entity_entry.disabled
     }
 
     # Code -> live entity, so turning the option off at runtime can retract the
@@ -161,7 +169,11 @@ async def async_setup_entry(
         _prune_pickup_point_sensors(hass, entry)
         known.clear()
     else:
-        _add(sorted(set(awaiting_by_pickup_point(coordinator.data)) - known))
+        # Re-add every point the registry already knows, not only the ones
+        # holding a parcel right now: the sensor stays (state ``off``) between
+        # parcels, and without this it would come back unavailable after a
+        # restart.
+        _add(sorted(known | set(awaiting_by_pickup_point(coordinator.data))))
 
     @callback
     def _async_sync_pickup_points() -> None:

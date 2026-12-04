@@ -317,3 +317,54 @@ def _normalized_ready() -> dict:
         "pickup": True,
         "pickup_point": "KRA010",
     }
+
+
+async def test_sensor_revives_after_a_restart_without_parcels(hass):
+    """A known point must come back as ``off``, not as an unavailable orphan.
+
+    The registry entry survives a restart, but ``async_setup_entry`` used to add
+    a sensor only for points holding a parcel at that moment, so a point that
+    emptied while Home Assistant was down came back as a restored placeholder.
+    """
+    entry = _config_entry(show_pickup_point_entities=True)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry_entry = registry.async_get_or_create(
+        "binary_sensor",
+        DOMAIN,
+        f"{entry.entry_id}_{PICKUP_POINT_UNIQUE_ID}_kra010",
+        config_entry=entry,
+    )
+
+    with patch(GET, new=AsyncMock(return_value=[])):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    state = hass.states.get(registry_entry.entity_id)
+    assert state is not None
+    assert state.state == "off"
+    assert state.attributes["count"] == 0
+    assert state.attributes["pickup_point"] == "KRA010"
+    assert not state.attributes.get("restored")
+
+
+async def test_sensor_of_a_disabled_registry_entry_is_left_alone(hass):
+    """A registry entry the user disabled is not re-added at setup."""
+    entry = _config_entry(show_pickup_point_entities=True)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry_entry = registry.async_get_or_create(
+        "binary_sensor",
+        DOMAIN,
+        f"{entry.entry_id}_{PICKUP_POINT_UNIQUE_ID}_kra010",
+        config_entry=entry,
+    )
+    registry.async_update_entity(
+        registry_entry.entity_id, disabled_by=er.RegistryEntryDisabler.USER
+    )
+
+    with patch(GET, new=AsyncMock(return_value=[ready_sample()])):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert hass.states.get(registry_entry.entity_id) is None
