@@ -21,8 +21,10 @@ from custom_components.inpost.const import (
     CONF_DELIVERED_FILTER_TYPE,
     CONF_INCLUDE_HISTORY,
     CONF_MARKET,
+    CONF_PARCELS,
     CONF_PHONE,
     CONF_REFRESH_TOKEN,
+    CONF_TRACKING_CODE,
     DOMAIN,
     TRACKING_COUNTRIES,
 )
@@ -363,6 +365,36 @@ async def test_tracking_hub_options_menu_leads_to_settings_step(hass):
         result["flow_id"], {"next_step_id": "settings"}
     )
     assert result["step_id"] == "settings"
+
+
+async def test_tracking_hub_settings_keep_the_tracked_codes(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="InPost (IT tracking)",
+        unique_id="IT",
+        data={CONF_COUNTRY: "IT"},
+        options={CONF_PARCELS: [{CONF_TRACKING_CODE: "123456789"}]},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "settings"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "delivered": {
+                CONF_DELIVERED_FILTER_TYPE: "parcels",
+                CONF_DELIVERED_FILTER_AMOUNT: 5,
+            },
+            "history": {CONF_INCLUDE_HISTORY: True},
+        },
+    )
+
+    assert result["type"] == "create_entry"
+    assert entry.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "123456789"}]
+    assert entry.options[CONF_INCLUDE_HISTORY] is True
 
 
 async def test_country_dropdowns_sort_by_translated_name(hass):

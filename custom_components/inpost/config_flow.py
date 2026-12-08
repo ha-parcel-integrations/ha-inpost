@@ -362,6 +362,8 @@ class InPostOptionsFlowHandler(OptionsFlow):
             return self.async_create_entry(
                 title="",
                 data={
+                    # This form does not render a tracking hub's codes.
+                    **self.config_entry.options,
                     CONF_DELIVERED_FILTER_TYPE: delivered[CONF_DELIVERED_FILTER_TYPE],
                     CONF_DELIVERED_FILTER_AMOUNT: int(
                         delivered[CONF_DELIVERED_FILTER_AMOUNT]
