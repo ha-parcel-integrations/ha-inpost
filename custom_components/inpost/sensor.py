@@ -285,7 +285,6 @@ class InPostAwaitingPickupSensor(CoordinatorEntity[InPostCoordinator], SensorEnt
     ``pickup`` flag: that keeps this sensor correct on both entry types,
     since a tracking-hub parcel is never flagged ``pickup`` (it has no
     locker data at all) even when its own status is ``at_pickup_point``.
-    Mirrors the awaiting-pickup sensor on the DHL and PostNL integrations.
     """
 
     _attr_has_entity_name = True

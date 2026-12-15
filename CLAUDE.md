@@ -15,8 +15,7 @@ account. It has since grown a second,
 **keyless public-tracking** model (`PL`/`IT`/`PT`/`GB`/`ES`) for barcode-only setup:
 no login, one config entry per country, parcels added/removed via the
 `track_parcel`/`untrack_parcel` services. The two live side by side rather than
-converging into one coordinator/capability shape the way `ha-gls`/`ha-dpd`
-converge same-model countries — deliberately, because the auth models
+converging into one coordinator/capability shape — deliberately, because the auth models
 themselves differ in kind (a signed-in token pair vs. keyless GET), not just the data
 depth. See `CAPABILITIES_BY_VARIANT` in `const.py` for the capability sets
 (Polish account, Italian account, tracking).
@@ -135,8 +134,7 @@ free text.
 - **An unmapped history status stays `None`, never `ParcelStatus.UNKNOWN`** — in
   both `build_history()` (account backend) and `normalize_tracking_parcel()`
   (public-tracking backend), so `None` distinguishes "no status known for this
-  event" from a parcel whose *current* status is genuinely `unknown`. Matches
-  `ha-dhl-nl`'s precedent; keep the two normalizers aligned on this.
+  event" from a parcel whose *current* status is genuinely `unknown`.
 - **A tracking hub isolates per-code failures** (#20) — a code that errors
   keeps its last good payload and logs a WARNING; one InPost answers with an
   HTTP error and never resolved is listed as `unknown` (a bare
@@ -169,7 +167,7 @@ nothing to trigger a refresh); a tracking hub suspends entirely with no tracked
 codes (`stop_when_empty=True`).
 
 *Module layout: two sources, two subpackages.* This follows the suite's
-multi-source convention (the same shape as `ha-bpost` and `ha-dhl`). Each source
+multi-source convention. Each source
 owns its client, coordinator, normaliser and status map under
 `custom_components/inpost/<source>/`:
 
