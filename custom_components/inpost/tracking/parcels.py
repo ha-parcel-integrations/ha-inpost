@@ -29,7 +29,7 @@ TRACKING_STATUS_MAP: dict[str, ParcelStatus] = {
     "MMD.1003": ParcelStatus.IN_TRANSIT,
     "MMD.1004": ParcelStatus.IN_TRANSIT,
     # Last-mile, redirects and collection.
-    "LMD.1001": ParcelStatus.IN_TRANSIT,
+    "LMD.1001": ParcelStatus.OUT_FOR_DELIVERY,
     "LMD.1002": ParcelStatus.IN_TRANSIT,
     "LMD.3006": ParcelStatus.IN_TRANSIT,
     "LMD.3014": ParcelStatus.IN_TRANSIT,

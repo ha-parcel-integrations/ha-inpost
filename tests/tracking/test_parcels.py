@@ -44,6 +44,7 @@ def test_public_tracking_payload_is_independent_and_unknown(caplog):
     [
         ("CRE.1001", ParcelStatus.REGISTERED),
         ("MMD.1004", ParcelStatus.IN_TRANSIT),
+        ("LMD.1001", ParcelStatus.OUT_FOR_DELIVERY),
         ("LMD.1005", ParcelStatus.AT_PICKUP_POINT),
         ("LMD.9002", ParcelStatus.PROBLEM),
         ("RTS.1002", ParcelStatus.RETURNING),
