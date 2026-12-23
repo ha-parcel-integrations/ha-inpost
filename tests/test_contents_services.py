@@ -6,6 +6,8 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -818,3 +820,33 @@ async def test_reapply_reaches_active_and_delivered_account_parcels(hass):
     coordinator.async_reapply_contents()
     assert coordinator.data[0]["contents"] == "Running shoes"
     assert coordinator.delivered[0]["contents"] == "Winter socks"
+
+
+@pytest.mark.parametrize("account", [False, True])
+async def test_a_contents_change_reaches_the_list_sensor(hass, account):
+    """The sensor publishes the parcel dicts themselves, so they must be new."""
+    if account:
+        entry = await _setup_account(hass)
+        code = ACCOUNT_CODE
+    else:
+        entry = await _setup(hass, [HUB_CODE])
+        code = HUB_CODE
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_incoming_parcels"
+    )
+    changes = []
+    async_track_state_change_event(hass, entity_id, changes.append)
+
+    with _no_poll():
+        await _quiet_call(
+            hass,
+            "update_contents",
+            {CONF_TRACKING_CODE: code, "contents": "Running shoes"},
+        )
+
+    assert len(changes) == 1
+    assert changes[0].data["old_state"].attributes["parcels"][0]["contents"] is None
+    assert (
+        changes[0].data["new_state"].attributes["parcels"][0]["contents"]
+        == "Running shoes"
+    )
