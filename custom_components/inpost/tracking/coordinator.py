@@ -69,6 +69,7 @@ class InPostTrackingCoordinator(InPostCoordinator):
         raws_by_code: dict[str, dict] = {}
         failures: list[InPostApiError] = []
         unresolved: list[str] = []
+        never_fetched: set[str] = set()
         for code, result in zip(codes_to_fetch, fetched, strict=True):
             if isinstance(result, BaseException):
                 if not isinstance(
@@ -85,10 +86,13 @@ class InPostTrackingCoordinator(InPostCoordinator):
                 cached = self._raw_cache.get(code)
                 if cached is not None:
                     raws_by_code[code] = cached
-                elif err.status_code is not None:
-                    # InPost answered, so the host is up and only this code
-                    # has nothing to show: it still counts, as unknown.
-                    unresolved.append(code)
+                else:
+                    if err.status_code is not None:
+                        # InPost answered, so the host is up and only this code
+                        # has nothing to show: it still counts, as unknown.
+                        unresolved.append(code)
+                    if err.status_code is None or err.status_code >= 500:
+                        never_fetched.add(code)
                 continue
             self._raw_cache[code] = result
             raws_by_code[code] = result
@@ -115,7 +119,10 @@ class InPostTrackingCoordinator(InPostCoordinator):
             raise UpdateFailed(
                 f"InPost tracking failed for every parcel: {failures[0]}"
             )
-        for code in unresolved:
+        # A parcel that has never been fetched successfully still needs its
+        # place in the data: without it the sensor is dropped from the registry
+        # and polling can stop before the parcel is ever retried.
+        for code in {*unresolved, *never_fetched}:
             raws_by_code[code] = {"trackingNumber": code}
 
         entries = [
@@ -154,8 +161,14 @@ class InPostTrackingCoordinator(InPostCoordinator):
         self.delivered = apply_delivered_filter(delivered_sorted, self.config_entry)
         normalized_active = sort_parcels_by_ts(active, "planned_from")
         # Events and remembered state cover every parcel; the retention option
-        # only limits what the delivered sensor shows.
-        incoming = normalized_active + delivered_sorted
+        # only limits what the delivered sensor shows. A never-fetched parcel
+        # stays out: its placeholder status is not the carrier's, and the first
+        # real one would otherwise fire as a change or a delivery.
+        incoming = [
+            parcel
+            for parcel in normalized_active + delivered_sorted
+            if self._parcel_codes[id(parcel)] not in never_fetched
+        ]
         self._fire_change_events(incoming)
         self._known_state = {
             parcel["barcode"]: parcel["status"]

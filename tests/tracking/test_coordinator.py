@@ -17,6 +17,7 @@ from custom_components.inpost.const import (
     DOMAIN,
     MID_INTERVAL_MINUTES,
     STAGGER_MINUTES,
+    ParcelStatus,
 )
 from custom_components.inpost.tracking.client import InPostApiError
 from custom_components.inpost.tracking.coordinator import InPostTrackingCoordinator
@@ -79,6 +80,60 @@ async def test_tracking_delivered_code_skipped_from_fetch(hass):
     client.async_get_parcel.assert_called_once_with("IT-ACTIVE")
     assert any(p["barcode"] == "IT-DELIVERED" for p in coordinator.delivered)
     assert data[0]["barcode"] == "IT-ACTIVE"
+
+
+async def test_a_failed_first_fetch_keeps_the_parcel_and_the_polling(hass):
+    """A delivered parcel next to it must not let polling stop."""
+    entry = _tracking_entry(["IT-DELIVERED", "IT-ACTIVE"])
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+
+    async def _get(code):
+        if code == "IT-ACTIVE":
+            raise aiohttp.ClientConnectionError("down")
+        return {"trackingNumber": code, "status": "EOL.1001"}
+
+    client.async_get_parcel.side_effect = _get
+    coordinator = InPostTrackingCoordinator(hass, client, entry)
+
+    # The second poll skips the delivered parcel, so every fetch in it fails.
+    for _ in range(2):
+        data = await coordinator._async_update_data()
+
+        assert [parcel["barcode"] for parcel in data] == ["IT-ACTIVE"]
+        assert data[0]["status"] == ParcelStatus.UNKNOWN
+        assert coordinator.update_interval is not None
+
+
+async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
+    """After a restart, a parcel delivered long ago may fail its first fetch."""
+    entry = _tracking_entry(["IT-ACTIVE", "IT-DELIVERED"])
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    failing = True
+
+    async def _get(code):
+        if code == "IT-ACTIVE":
+            return {"trackingNumber": code, "status": "MMD.1001"}
+        if failing:
+            raise InPostApiError("HTTP 500", status_code=500)
+        return {"trackingNumber": code, "status": "EOL.1001"}
+
+    client.async_get_parcel.side_effect = _get
+    coordinator = InPostTrackingCoordinator(hass, client, entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    await coordinator._async_update_data()
+    failing = False
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert coordinator.delivered_codes == {"IT-DELIVERED"}
+    assert fired == []
 
 
 async def test_tracking_delivered_code_forgotten_when_untracked(hass):
