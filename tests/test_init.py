@@ -43,7 +43,7 @@ async def test_setup_and_unload(hass):
         await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
-    incoming = hass.states.get("sensor.inpost_600123456_incoming_parcels")
+    incoming = hass.states.get("sensor.inpost_account_incoming_parcels")
     assert incoming is not None
     assert incoming.state == "1"
 
