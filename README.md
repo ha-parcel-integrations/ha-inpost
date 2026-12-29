@@ -132,18 +132,18 @@ Standard HA removal applies: **Settings → Devices & Services → InPost → �
 
 ## Sensors
 
-Entity IDs include the account's phone number, so multiple accounts stay distinct.
+An account's entity IDs start with `inpost_account`; those of a tracking hub carry its country instead. With several accounts, rename the devices to tell them apart. Entities created before 2.0.4 keep their old entity IDs.
 
 | Entity | Description |
 |---|---|
-| `sensor.inpost_<phone>_incoming_parcels` | Number of active parcels, full list under the `parcels` attribute |
-| `sensor.inpost_<phone>_parcel_<number>` | One per parcel; state is the canonical status, attributes carry the full normalised parcel |
-| `sensor.inpost_<phone>_next_delivery` | Earliest expected delivery moment across all active parcels |
-| `sensor.inpost_<phone>_en_route_to_pickup_point` | Number of active parcels heading for a Paczkomat or pickup point that have not arrived yet, full list under the `parcels` attribute |
-| `sensor.inpost_<phone>_awaiting_pickup` | Number of parcels currently waiting to be collected (`at_pickup_point`), full list under the `parcels` attribute — on a tracking hub, the Paczkomat name is not part of that attribute, only the status |
-| `sensor.inpost_<phone>_delivered_parcels` | Recently collected parcels (see the retention option) |
-| `calendar.inpost_<phone>_deliveries` | Read-only calendar of expected deliveries, no extra API calls |
-| `sensor.inpost_<phone>_last_successful_update` | Diagnostic: when InPost was last polled successfully |
+| `sensor.inpost_account_incoming_parcels` | Number of active parcels, full list under the `parcels` attribute |
+| `sensor.inpost_account_parcel_<number>` | One per parcel; state is the canonical status, attributes carry the full normalised parcel |
+| `sensor.inpost_account_next_delivery` | Earliest expected delivery moment across all active parcels |
+| `sensor.inpost_account_en_route_to_pickup_point` | Number of active parcels heading for a Paczkomat or pickup point that have not arrived yet, full list under the `parcels` attribute |
+| `sensor.inpost_account_awaiting_pickup` | Number of parcels currently waiting to be collected (`at_pickup_point`), full list under the `parcels` attribute — on a tracking hub, the Paczkomat name is not part of that attribute, only the status |
+| `sensor.inpost_account_delivered_parcels` | Recently collected parcels (see the retention option) |
+| `calendar.inpost_account_deliveries` | Read-only calendar of expected deliveries, no extra API calls |
+| `sensor.inpost_account_last_successful_update` | Diagnostic: when InPost was last polled successfully |
 
 A collected parcel moves from its per-parcel sensor to the delivered sensor automatically.
 
