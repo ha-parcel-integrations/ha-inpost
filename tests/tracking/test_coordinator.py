@@ -136,6 +136,40 @@ async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
     assert fired == []
 
 
+async def test_a_failed_fetch_does_not_forget_an_unknown_parcel(hass):
+    """Its delivery must still fire when a request failed in between."""
+    entry = _tracking_entry(["IT-ACTIVE", "IT-DELIVERED"])
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    step = "unknown"
+
+    async def _get(code):
+        if code == "IT-ACTIVE":
+            return {"trackingNumber": code, "status": "MMD.1001"}
+        if step == "unknown":
+            raise InPostApiError("HTTP 404", status_code=404)
+        if step == "failing":
+            raise InPostApiError("HTTP 500", status_code=500)
+        return {"trackingNumber": code, "status": "EOL.1001"}
+
+    client.async_get_parcel.side_effect = _get
+    coordinator = InPostTrackingCoordinator(hass, client, entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    step = "failing"
+    await coordinator._async_update_data()
+    step = "delivered"
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert coordinator.delivered_codes == {"IT-DELIVERED"}
+    assert [event.event_type for event in fired] == [f"{DOMAIN}_parcel_delivered"]
+
+
 async def test_tracking_delivered_code_forgotten_when_untracked(hass):
     """Untracking a delivered code drops it from the skip set too."""
     entry = _tracking_entry(["IT-DELIVERED"])

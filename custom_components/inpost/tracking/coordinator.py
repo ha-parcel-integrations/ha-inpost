@@ -163,11 +163,13 @@ class InPostTrackingCoordinator(InPostCoordinator):
         # Events and remembered state cover every parcel; the retention option
         # only limits what the delivered sensor shows. A never-fetched parcel
         # stays out: its placeholder status is not the carrier's, and the first
-        # real one would otherwise fire as a change or a delivery.
+        # real one would otherwise fire as a change or a delivery. One already
+        # known keeps its remembered state.
         incoming = [
             parcel
             for parcel in normalized_active + delivered_sorted
             if self._parcel_codes[id(parcel)] not in never_fetched
+            or parcel["barcode"] in (self._known_state or {})
         ]
         self._fire_change_events(incoming)
         self._known_state = {
